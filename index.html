@@ -38,6 +38,7 @@ h1 em{color:var(--rose);font-weight:500}
 .prep input{display:none}.chosen{color:#f0c99d!important;border-color:#e9c99b!important}
 .prep-hint{font-size:9px;line-height:1.6;color:#bfaeb8;text-align:center;margin:10px 0 0}
 .hidden{display:none!important}
+.yt-music{width:min(100%,360px);margin:18px auto 0;aspect-ratio:16/9;border:1px solid #e9c99b55;background:#080610}.yt-music iframe{display:block;width:100%;height:100%;border:0}
 #intro{background:radial-gradient(ellipse at 50% 45%,#6b3a5130,transparent 55%)}
 .seal{width:72px;height:72px;border:1px solid #e9c99b77;border-radius:50%;display:grid;place-items:center;color:var(--rose);font-size:29px;margin:0 auto 10px;box-shadow:0 0 0 7px #e9c99b0b,0 0 35px #e8a0b21a}
 #reveal{background:radial-gradient(ellipse at 50% 20%,#6d3d563b,transparent 55%)}
@@ -136,6 +137,7 @@ h1 em{color:var(--rose);font-weight:500}
     <p class="songnote">Aku pilih lagu ini karena rasanya hangat dan tulus—tentang seseorang yang begitu berarti sampai sulit dijelaskan dengan kata-kata. Putar lagunya sambil membaca surat ini.</p>
     <div class="musicrow"><button id="songLink">Dengarkan “Komang” ♫</button><label>Tambahkan lagu sendiri <input id="musicFile" type="file" accept="audio/*"></label></div>
     <audio id="music" controls loop class="hidden"></audio>
+    <div id="ytMusic" class="yt-music hidden" aria-label="Pemutar lagu Komang"></div>
   </div>
 </div>
 </section><div class="footer">MADE WITH A LITTLE COURAGE & A LOT OF SINCERITY · 2027</div>
@@ -165,14 +167,26 @@ document.getElementById('preMusic').addEventListener('change',e=>{
   selectedSongUrl=URL.createObjectURL(f);audio.src=selectedSongUrl;
   const label=e.target.parentElement;label.classList.add('chosen');label.firstChild.textContent='✓ Lagu dipilih: '+f.name;
 });
+function startBuiltInMusic(){
+  const player=document.getElementById('ytMusic');
+  if(player.dataset.started==='yes')return;
+  player.dataset.started='yes';player.classList.remove('hidden');
+  const iframe=document.createElement('iframe');
+  iframe.title='Komang — Raim Laode';
+  iframe.src='https://www.youtube-nocookie.com/embed/vl_3mZx88zw?autoplay=1&playsinline=1&rel=0';
+  iframe.allow='autoplay; encrypted-media; picture-in-picture';
+  iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allowFullscreen=true;
+  player.appendChild(iframe);
+}
 document.getElementById('open').onclick=()=>{
   document.getElementById('intro').classList.add('hidden');
   document.getElementById('reveal').classList.remove('hidden');
   showFire();
   if(selectedSongUrl){audio.classList.remove('hidden');audio.play().catch(()=>{audio.controls=true;});}
+  else {startBuiltInMusic();}
 };
 document.getElementById('letterBtn').onclick=()=>{document.getElementById('reveal').classList.add('hidden');document.getElementById('letter').classList.remove('hidden');showFire();window.scrollTo({top:0,behavior:'smooth'})};
 document.querySelectorAll('.photo input').forEach(inp=>inp.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let box=e.target.closest('.photo'),img=box.querySelector('img');if(!img){img=document.createElement('img');box.appendChild(img)}img.src=URL.createObjectURL(f);box.querySelector('.placeholder').style.display='none'}));
 document.getElementById('musicFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);audio.classList.remove('hidden');audio.play().catch(()=>{});});
-document.getElementById('songLink').onclick=()=>window.open('https://www.youtube.com/results?search_query=Raim+Laode+Komang+official+music+video','_blank','noopener');
+document.getElementById('songLink').onclick=()=>startBuiltInMusic();
 </script></body></html>
