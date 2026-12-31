@@ -109,7 +109,14 @@ h1 em{color:var(--rose);font-weight:500}
 .proposal-actions button{padding:11px 18px;border-radius:5px;border:1px solid #e9c99b;color:#281b2c;background:#f0c6ce;font:600 11px 'DM Sans';letter-spacing:1px;cursor:pointer}
 .proposal-actions button.secondary{background:transparent;color:#f2dce2}
 .proposal-close{position:absolute;right:12px;top:9px;border:0;background:none;color:#e8d6df;font-size:24px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.gift-box,.proposal-ring,.proposal-card{animation:none}}
+.proposal-card.celebrating{animation:celebratePop .65s cubic-bezier(.2,.8,.2,1) both}
+.proposal-card.celebrating:before,.proposal-card.celebrating:after{content:"💗 ✨ 💖 ✨ 💗";position:absolute;left:0;right:0;top:-25px;font-size:21px;letter-spacing:9px;pointer-events:none;animation:heartBurst 1.5s ease-in-out infinite}
+.proposal-card.celebrating:after{top:auto;bottom:-25px;animation-delay:.3s}
+@keyframes celebratePop{0%{transform:scale(.75);opacity:.2}65%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes heartBurst{0%,100%{opacity:.35;transform:translateY(0) scale(.85)}50%{opacity:1;transform:translateY(-9px) scale(1.12)}}
+.wa-countdown{display:inline-block;color:#f3d9e3;font-size:11px;letter-spacing:1px;animation:waPulse .8s ease-in-out infinite alternate}
+@keyframes waPulse{to{opacity:.45;transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){.gift-box,.proposal-ring,.proposal-card,.proposal-card.celebrating:before,.proposal-card.celebrating:after,.wa-countdown{animation:none}}
 </style></head>
 <body><div class="grain"></div><canvas id="sky"></canvas>
 <main><div class="shell">
@@ -202,10 +209,15 @@ document.getElementById('proposalClose').addEventListener('click',closeProposal)
 document.getElementById('proposalLater').addEventListener('click',closeProposal);
 proposalModal.addEventListener('click',e=>{if(e.target===proposalModal)closeProposal()});
 document.getElementById('proposalYes').addEventListener('click',()=>{
+  const card=proposalModal.querySelector('.proposal-card');
+  card.classList.add('celebrating');
   document.getElementById('proposalTitle').textContent='You just made my heart smile! ❤️';
-  proposalModal.querySelector('.proposal-card p').textContent='Here’s to a beautiful story, written together, one day at a time.';
-  proposalModal.querySelector('.proposal-actions').innerHTML='<button id="proposalDone" type="button">❤️</button>';
-  document.getElementById('proposalDone').addEventListener('click',closeProposal);
+  card.querySelector('.proposal-ring').textContent='💖';
+  card.querySelector('p').textContent='A little moment of magic… taking you to WhatsApp. ❤️';
+  card.querySelector('.proposal-actions').innerHTML='<span class="wa-countdown">Sending your answer with love…</span>';
+  const message='Yes, I will! ❤️ I said yes to writing a beautiful story together. — Agustia';
+  const whatsappUrl='https://wa.me/6285161700747?text='+encodeURIComponent(message);
+  setTimeout(()=>{window.location.href=whatsappUrl;},2800);
 });
 const disc=document.querySelector('.disc');
 audio.addEventListener('play',()=>disc?.classList.add('playing'));
