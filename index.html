@@ -77,7 +77,10 @@ h1 em{color:var(--rose);font-weight:500}
 .photo:after{content:"+";position:absolute;right:7px;bottom:5px;color:#fff;font-size:20px;text-shadow:0 2px 5px #000}
 .bottom{border-top:1px solid #e9c99b25;padding:28px clamp(20px,6vw,60px) 35px;text-align:center}
 .songbox{display:flex;align-items:center;gap:13px;max-width:430px;margin:0 auto 23px;padding:13px 15px;border:1px solid #e9c99b35;background:#ffffff08;text-align:left}
-.disc{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#f5d6df 0 8%,#633c55 10% 23%,#171426 25% 100%);border:1px solid #e9c99b77;animation:spin 8s linear infinite}
+.disc{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#f5d6df 0 8%,#633c55 10% 23%,#171426 25% 100%);border:1px solid #e9c99b77;animation:none;transition:transform .25s ease,box-shadow .25s ease}
+.disc.playing{animation:discSpin 5s linear infinite,discBeat 1.15s ease-in-out infinite;box-shadow:0 0 18px #f2a7b866}
+@keyframes discSpin{to{rotate:360deg}}
+@keyframes discBeat{0%,100%{scale:1}50%{scale:1.12}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .songmeta{flex:1}.songmeta b{font:italic 16px 'Playfair Display';display:block}.songmeta small{font-size:10px;color:#c8b1bd}
 .songnote{font-size:10px;color:#bfaeb8;line-height:1.7;max-width:450px;margin:0 auto}
@@ -138,11 +141,11 @@ h1 em{color:var(--rose);font-weight:500}
     </div>
   </div>
   <div class="bottom">
-    <div class="songbox"><div class="disc">♫</div><div class="songmeta"><b>Komang</b><small>Raim Laode · lagu pilihan untukmu</small></div><span style="color:#e9c99b">♡</span></div>
+    <div class="songbox"><div class="disc">♫</div><div class="songmeta"><b>Perfect</b><small>Ed Sheeran · lagu pilihan untukmu</small></div><span style="color:#e9c99b">♡</span></div>
     <p class="songnote">Aku pilih lagu ini karena rasanya hangat dan tulus—tentang seseorang yang begitu berarti sampai sulit dijelaskan dengan kata-kata. Putar lagunya sambil membaca surat ini.</p>
-    <div class="musicrow"><button id="songLink">Dengarkan “Komang” ♫</button><label>Tambahkan lagu sendiri <input id="musicFile" type="file" accept="audio/*"></label></div>
+    <div class="musicrow"><button id="songLink">Putar “Perfect” ♫</button><label>Tambahkan lagu sendiri <input id="musicFile" type="file" accept="audio/*"></label></div>
     <audio id="music" controls loop class="hidden" preload="auto"></audio>
-    <!-- Musik lokal Komang.mp3 diputar melalui elemen audio di atas -->
+    <!-- Musik lokal Perfect.mp3 diputar melalui elemen audio di atas -->
   </div>
 </div>
 </section><div class="footer">MADE WITH A LITTLE COURAGE & A LOT OF SINCERITY · 2027</div>
@@ -154,6 +157,10 @@ function boom(x=Math.random()*innerWidth,y=Math.random()*innerHeight*.58){let co
 function loop(){c.clearRect(0,0,innerWidth,innerHeight);ps=ps.filter(p=>p.life>0);for(let p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.026;p.vx*=.988;p.life--;c.globalAlpha=Math.max(0,p.life/p.max);c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);c.fill()}c.globalAlpha=1;if(active){if(Math.random()<.035)boom();frame=requestAnimationFrame(loop)}}
 function showFire(){active=true;for(let i=0;i<8;i++)setTimeout(()=>boom(innerWidth*(.12+Math.random()*.76),innerHeight*(.12+Math.random()*.48)),i*250);cancelAnimationFrame(frame);loop()}
 const audio=document.getElementById('music');
+const disc=document.querySelector('.disc');
+audio.addEventListener('play',()=>disc?.classList.add('playing'));
+audio.addEventListener('pause',()=>disc?.classList.remove('playing'));
+audio.addEventListener('ended',()=>disc?.classList.remove('playing'));
 let selectedSongUrl=null, selectedPhotoUrls=[null,null,null];
 function setPhoto(slot,url){
   selectedPhotoUrls[slot]=url;
@@ -182,7 +189,7 @@ document.getElementById('preMusic').addEventListener('change',e=>{
   const label=e.target.parentElement;label.classList.add('chosen');label.firstChild.textContent='✓ Lagu dipilih: '+f.name;
 });
 function startBuiltInMusic(){
-  audio.src='Komang.mp3';
+  audio.src='Perfect.mp3';
   audio.classList.remove('hidden');
   audio.play().catch(()=>{audio.controls=true;});
 }
