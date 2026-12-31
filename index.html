@@ -136,8 +136,8 @@ h1 em{color:var(--rose);font-weight:500}
     <div class="songbox"><div class="disc">♫</div><div class="songmeta"><b>Komang</b><small>Raim Laode · lagu pilihan untukmu</small></div><span style="color:#e9c99b">♡</span></div>
     <p class="songnote">Aku pilih lagu ini karena rasanya hangat dan tulus—tentang seseorang yang begitu berarti sampai sulit dijelaskan dengan kata-kata. Putar lagunya sambil membaca surat ini.</p>
     <div class="musicrow"><button id="songLink">Dengarkan “Komang” ♫</button><label>Tambahkan lagu sendiri <input id="musicFile" type="file" accept="audio/*"></label></div>
-    <audio id="music" controls loop class="hidden"></audio>
-    <div id="ytMusic" class="yt-music hidden" aria-label="Pemutar lagu Komang"></div>
+    <audio id="music" controls loop class="hidden" preload="auto"></audio>
+    <!-- Musik lokal Komang.mp3 diputar melalui elemen audio di atas -->
   </div>
 </div>
 </section><div class="footer">MADE WITH A LITTLE COURAGE & A LOT OF SINCERITY · 2027</div>
@@ -168,15 +168,9 @@ document.getElementById('preMusic').addEventListener('change',e=>{
   const label=e.target.parentElement;label.classList.add('chosen');label.firstChild.textContent='✓ Lagu dipilih: '+f.name;
 });
 function startBuiltInMusic(){
-  const player=document.getElementById('ytMusic');
-  if(player.dataset.started==='yes')return;
-  player.dataset.started='yes';player.classList.remove('hidden');
-  const iframe=document.createElement('iframe');
-  iframe.title='Komang — Raim Laode (Spotify audio player)';
-  iframe.src='https://open.spotify.com/embed/track/19GVttbvglsRrRB8FGGM05?utm_source=generator&theme=0';
-  iframe.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-  iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allowFullscreen=true;
-  player.appendChild(iframe);
+  audio.src='Komang.mp3';
+  audio.classList.remove('hidden');
+  audio.play().catch(()=>{audio.controls=true;});
 }
 document.getElementById('open').onclick=()=>{
   document.getElementById('intro').classList.add('hidden');
@@ -188,5 +182,5 @@ document.getElementById('open').onclick=()=>{
 document.getElementById('letterBtn').onclick=()=>{document.getElementById('reveal').classList.add('hidden');document.getElementById('letter').classList.remove('hidden');showFire();window.scrollTo({top:0,behavior:'smooth'})};
 document.querySelectorAll('.photo input').forEach(inp=>inp.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let box=e.target.closest('.photo'),img=box.querySelector('img');if(!img){img=document.createElement('img');box.appendChild(img)}img.src=URL.createObjectURL(f);box.querySelector('.placeholder').style.display='none'}));
 document.getElementById('musicFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);audio.classList.remove('hidden');audio.play().catch(()=>{});});
-document.getElementById('songLink').onclick=()=>startBuiltInMusic();
+document.getElementById('songLink').onclick=()=>{if(!audio.src)audio.src='Komang.mp3';audio.classList.remove('hidden');if(audio.paused)audio.play().catch(()=>{audio.controls=true;});else audio.pause();};
 </script></body></html>
