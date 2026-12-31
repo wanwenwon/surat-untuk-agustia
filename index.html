@@ -32,10 +32,15 @@ h1 em{color:var(--rose);font-weight:500}
 .small{font-size:10px;color:#bfaeb8;letter-spacing:1px;margin-top:20px}
 .prep{width:min(520px,100%);margin:23px auto 0;padding:16px;border:1px solid #e9c99b30;background:#ffffff08;text-align:left}
 .prep-title{text-align:center;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
-.prep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.prep label{display:flex;min-height:58px;align-items:center;justify-content:center;text-align:center;padding:9px 5px;border:1px dashed #f2a7b866;color:#efd7df;font-size:10px;cursor:pointer;line-height:1.5}
-.prep label.music-pick{grid-column:1/-1;min-height:43px;border-style:solid}
+.prep-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prep label{position:relative;display:flex;min-width:0;min-height:92px;align-items:flex-end;justify-content:center;text-align:center;padding:8px 4px;border:1px dashed #f2a7b866;border-radius:7px;color:#fff;font-size:10px;cursor:pointer;line-height:1.5;overflow:hidden;background:linear-gradient(145deg,#3d293d,#1e2237);animation:gentleSway 3.2s ease-in-out infinite;transform-origin:50% 85%}
+.prep label:nth-child(2){animation-delay:.35s}.prep label:nth-child(3){animation-delay:.7s}
+.prep label .prep-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.76;z-index:0}
+.prep label .prep-caption{position:relative;z-index:1;width:100%;padding:5px 2px;border-radius:4px;background:#171321a8;text-shadow:0 1px 4px #000}
+@keyframes gentleSway{0%,100%{transform:rotate(-1.5deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-3px)}}
+.prep label.music-pick{grid-column:1/-1;min-height:43px;border-style:solid;animation:none;background:#ffffff08}
 .prep input{display:none}.chosen{color:#f0c99d!important;border-color:#e9c99b!important}
+@media(max-width:380px){.prep{padding:12px}.prep-grid{gap:6px}.prep label{min-height:82px;font-size:9px}}
 .prep-hint{font-size:9px;line-height:1.6;color:#bfaeb8;text-align:center;margin:10px 0 0}
 .hidden{display:none!important}
 .yt-music{width:min(100%,360px);height:152px;margin:18px auto 0;border:0;border-radius:12px;overflow:hidden;background:transparent}.yt-music iframe{display:block;width:100%;height:152px;border:0}
@@ -95,9 +100,9 @@ h1 em{color:var(--rose);font-weight:500}
   <div class="prep">
     <div class="prep-title">Siapkan kejutanmu terlebih dahulu</div>
     <div class="prep-grid">
-      <label>♡ Foto 01<input class="pre-photo" data-slot="0" type="file" accept="image/*"></label>
-      <label>♡ Foto 02<input class="pre-photo" data-slot="1" type="file" accept="image/*"></label>
-      <label>♡ Foto 03<input class="pre-photo" data-slot="2" type="file" accept="image/*"></label>
+      <label><img class="prep-thumb" alt="Foto Agustia 1"><span class="prep-caption">♡ Foto 01</span><input class="pre-photo" data-slot="0" type="file" accept="image/*"></label>
+      <label><img class="prep-thumb" alt="Foto Agustia 2"><span class="prep-caption">♡ Foto 02</span><input class="pre-photo" data-slot="1" type="file" accept="image/*"></label>
+      <label><img class="prep-thumb" alt="Foto Agustia 3"><span class="prep-caption">♡ Foto 03</span><input class="pre-photo" data-slot="2" type="file" accept="image/*"></label>
       <label class="music-pick">♫ Pilih lagu romantis dari perangkat<input id="preMusic" type="file" accept="audio/*"></label>
     </div>
     <p class="prep-hint">Pilih foto dan lagu sebelum menekan tombol buka. Musik akan dicoba diputar saat kamu membuka kejutan.</p>
@@ -157,10 +162,19 @@ function setPhoto(slot,url){
   let img=box.querySelector('img');if(!img){img=document.createElement('img');box.appendChild(img)}
   img.src=url;box.querySelector('.placeholder').style.display='none';
 }
+const prepLabels=[...document.querySelectorAll('.pre-photo')].map(inp=>inp.parentElement);
+document.querySelectorAll('.photos .photo img').forEach((img,slot)=>{
+  const thumb=prepLabels[slot]?.querySelector('.prep-thumb');
+  if(thumb)thumb.src=img.src;
+});
 document.querySelectorAll('.pre-photo').forEach(inp=>inp.addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;
   const url=URL.createObjectURL(f),slot=Number(e.target.dataset.slot);
-  setPhoto(slot,url);e.target.parentElement.classList.add('chosen');e.target.parentElement.firstChild.textContent='✓ Foto '+(slot+1)+' dipilih';
+  setPhoto(slot,url);
+  const label=e.target.parentElement;
+  label.querySelector('.prep-thumb').src=url;
+  label.classList.add('chosen');
+  label.querySelector('.prep-caption').textContent='✓ Foto '+(slot+1)+' dipilih';
 }));
 document.getElementById('preMusic').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;
