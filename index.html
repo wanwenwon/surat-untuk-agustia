@@ -90,6 +90,26 @@ h1 em{color:var(--rose);font-weight:500}
 .footer{text-align:center;font-size:9px;letter-spacing:2px;color:#a991a0;margin-top:16px}
 #music{width:min(400px,100%);margin:15px auto 0;display:block;height:36px}
 @media(max-width:560px){.view{min-height:520px;padding:32px 24px}.topline{font-size:8px;letter-spacing:1.5px}.photos{gap:7px}.photo{border-width:3px}.placeholder b{font-size:13px}.placeholder small{font-size:7px}.letter-body{padding-top:27px}.copy{font-size:15px;line-height:1.9}.year{letter-spacing:-4px}}
+.gift-wrap{padding:8px 20px 34px;text-align:center}
+.gift-hint{font-size:11px;letter-spacing:1.5px;color:#d8bdc9;margin:0 0 12px}
+.gift-trigger{border:0;background:none;color:inherit;cursor:pointer;display:inline-grid;justify-items:center;gap:8px}
+.gift-box{position:relative;font-size:58px;line-height:1;display:block;filter:drop-shadow(0 8px 12px #f2a7b844);animation:giftFloat 2.2s ease-in-out infinite}
+.gift-trigger:active .gift-box{transform:scale(.9)}
+@keyframes giftFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+.gift-trigger span:last-child{font-size:10px;letter-spacing:1.5px;color:#e9c99b}
+.proposal-modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:22px;background:#090711d9;backdrop-filter:blur(8px)}
+.proposal-modal.show{display:flex}
+.proposal-card{position:relative;width:min(420px,100%);padding:34px 24px 28px;text-align:center;border:1px solid #e9c99b88;border-radius:18px;background:linear-gradient(145deg,#39243b,#1b2034);box-shadow:0 20px 70px #0009;animation:proposalPop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes proposalPop{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.proposal-ring{font-size:42px;margin-bottom:12px;animation:ringPulse 1.5s ease-in-out infinite}
+@keyframes ringPulse{50%{transform:scale(1.13)}}
+.proposal-card h3{font:italic 27px 'Playfair Display',serif;color:#f6dce5;line-height:1.35;margin:0 0 12px}
+.proposal-card p{font-size:13px;line-height:1.8;color:#d7c5d0;margin:0 0 22px}
+.proposal-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.proposal-actions button{padding:11px 18px;border-radius:5px;border:1px solid #e9c99b;color:#281b2c;background:#f0c6ce;font:600 11px 'DM Sans';letter-spacing:1px;cursor:pointer}
+.proposal-actions button.secondary{background:transparent;color:#f2dce2}
+.proposal-close{position:absolute;right:12px;top:9px;border:0;background:none;color:#e8d6df;font-size:24px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.gift-box,.proposal-ring,.proposal-card{animation:none}}
 </style></head>
 <body><div class="grain"></div><canvas id="sky"></canvas>
 <main><div class="shell">
@@ -147,8 +167,26 @@ h1 em{color:var(--rose);font-weight:500}
     <audio id="music" controls loop class="hidden" preload="auto"></audio>
     <!-- Musik lokal Perfect.mp3 diputar melalui elemen audio di atas -->
   </div>
+  <div class="gift-wrap">
+    <p class="gift-hint">MASIH ADA SATU KEJUTAN KECIL UNTUKMU</p>
+    <button class="gift-trigger" id="giftTrigger" type="button" aria-label="Buka hadiah kecil">
+      <span class="gift-box" aria-hidden="true">🎁</span><span>OPEN YOUR LITTLE GIFT</span>
+    </button>
+  </div>
 </div>
-</section><div class="footer">MADE WITH A LITTLE COURAGE & A LOT OF SINCERITY · 2027</div>
+</section>
+<div class="proposal-modal" id="proposalModal" role="dialog" aria-modal="true" aria-labelledby="proposalTitle">
+  <div class="proposal-card">
+    <button class="proposal-close" id="proposalClose" type="button" aria-label="Close">×</button>
+    <div class="proposal-ring" aria-hidden="true">💍</div>
+    <h3 id="proposalTitle">Will you marry me?</h3>
+    <p>Of all the stories life could write, I hope we get to write ours together. ❤️</p>
+    <div class="proposal-actions">
+      <button id="proposalYes" type="button">Yes, I will ❤️</button>
+      <button class="secondary" id="proposalLater" type="button">Close</button>
+    </div>
+  </div>
+</div><div class="footer">MADE WITH A LITTLE COURAGE & A LOT OF SINCERITY · 2027</div>
 </div></main>
 <script>
 const cv=document.getElementById('sky'),c=cv.getContext('2d');let w,h,ps=[],active=false,frame;
@@ -157,6 +195,18 @@ function boom(x=Math.random()*innerWidth,y=Math.random()*innerHeight*.58){let co
 function loop(){c.clearRect(0,0,innerWidth,innerHeight);ps=ps.filter(p=>p.life>0);for(let p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.026;p.vx*=.988;p.life--;c.globalAlpha=Math.max(0,p.life/p.max);c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);c.fill()}c.globalAlpha=1;if(active){if(Math.random()<.035)boom();frame=requestAnimationFrame(loop)}}
 function showFire(){active=true;for(let i=0;i<8;i++)setTimeout(()=>boom(innerWidth*(.12+Math.random()*.76),innerHeight*(.12+Math.random()*.48)),i*250);cancelAnimationFrame(frame);loop()}
 const audio=document.getElementById('music');
+const proposalModal=document.getElementById('proposalModal');
+document.getElementById('giftTrigger').addEventListener('click',()=>proposalModal.classList.add('show'));
+function closeProposal(){proposalModal.classList.remove('show')}
+document.getElementById('proposalClose').addEventListener('click',closeProposal);
+document.getElementById('proposalLater').addEventListener('click',closeProposal);
+proposalModal.addEventListener('click',e=>{if(e.target===proposalModal)closeProposal()});
+document.getElementById('proposalYes').addEventListener('click',()=>{
+  document.getElementById('proposalTitle').textContent='You just made my heart smile! ❤️';
+  proposalModal.querySelector('.proposal-card p').textContent='Here’s to a beautiful story, written together, one day at a time.';
+  proposalModal.querySelector('.proposal-actions').innerHTML='<button id="proposalDone" type="button">❤️</button>';
+  document.getElementById('proposalDone').addEventListener('click',closeProposal);
+});
 const disc=document.querySelector('.disc');
 audio.addEventListener('play',()=>disc?.classList.add('playing'));
 audio.addEventListener('pause',()=>disc?.classList.remove('playing'));
